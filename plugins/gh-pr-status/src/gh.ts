@@ -6,7 +6,7 @@ export type Runner = (args: readonly string[], signal: AbortSignal) => Promise<{
 export const runGh: Runner = async (args, signal) => {
   const gh = Bun.which("gh")
   if (!gh) throw new Error("GitHub CLI (gh) not found. Install it, then run gh auth login.")
-  const child = Bun.spawn([gh, ...args], { stdin: "ignore", stdout: "pipe", stderr: "pipe", signal })
+  const child = Bun.spawn([gh, ...args], { stdin: "ignore", stdout: "pipe", stderr: "pipe", windowsHide: true, signal })
   const [stdout, stderr, status] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited])
   return { stdout, stderr, status }
 }
