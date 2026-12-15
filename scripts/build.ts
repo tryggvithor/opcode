@@ -36,6 +36,7 @@ export async function buildPlugin(root: string, id: typeof pluginIDs[number], de
       name: "only-bundle-private-workspaces",
       setup(build) {
         build.onResolve({ filter: /^[^./]/ }, (args) => {
+          if (/^[a-zA-Z]:[\\/]/.test(args.path)) return
           const workspace = workspaceMap.get(packageName(args.path))
           if (!workspace) {
             if (args.path.startsWith("@opcode/")) throw new Error(`Unknown private import: ${args.path}`)
