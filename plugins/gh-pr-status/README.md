@@ -60,7 +60,7 @@ A pull request **waits on you** when:
 - it requests your review, or your team's, and you haven't reviewed it since (GitHub can keep a team's request after you review, such as one a ruleset requires);
 - it's yours and has merge conflicts, failing checks, or a reviewer's comments or requested changes, or is approved and ready to merge.
 
-Statuses are colored by urgency: red for your pull requests that are blocked, yellow for review requests (**Review requested** for you, **Team: web** for your team), green for approved, the theme's highlight for pull requests waiting on someone else, and gray for drafts and pull requests you've approved or commented on.
+Statuses are colored by urgency: red for your pull requests that are blocked, yellow for review requests (**Review requested** for you, **Team: web** for your team), green for approved, the theme's highlight for pull requests waiting on someone else, and gray for drafts and pull requests you've approved or commented on. A draft requesting your review still waits on you, as **Review draft** or **Team draft: web**, in the theme's highlight and after ready ones in Smart order.
 
 The sidebar lists review requests waiting on you, your teams' (narrowed to the team chosen on the Teams tab), and all your open pull requests, as one list in the **Order** setting's order. Each shows how long ago it came to you. It lists five by default, then a count of the rest and a pointer to `/ghpr`; with nothing to list it's just the title. Beside the title, a countdown shows the time to the next refresh. Click a pull request there to open it in your browser, or the "+N more" line to open `/ghpr`.
 
