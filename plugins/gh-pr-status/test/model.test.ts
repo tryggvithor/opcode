@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { fetchSnapshot, parseResponse, type Runner } from "../src/gh"
 import {
   applyChange, defaultScope, defaultSettings, HIDDEN_TEAM, readChange, readSettings, scopeChoices, scopeCount, sidebarEntries, view,
-  type Order, type Scope, type SettingsChange, type Snapshot,
+  type Order, type Scope, type SettingsChange, type Snapshot, type Entry,
 } from "../src/model"
 import { NOW, pr, response, team, teams, user } from "./fixtures"
 
@@ -85,6 +85,22 @@ test("a review request you've reviewed since no longer waits on you, though GitH
   expect(summary(current.reviewing)).toEqual([[33, "Review requested", []], [30, "You approved", []], [31, "You approved", []]])
   expect(summary(current.teams)).toEqual([[31, "You approved", ["acme/web"]], [32, "Team: web", ["acme/web"]], [34, "You approved", [HIDDEN_TEAM]]])
   expect(sidebarEntries(current, defaultSettings).map((entry) => [entry.pr.number, entry.label])).toEqual([[33, "Review requested"], [32, "Team: web"]])
+})
+
+test("a draft requesting your review still waits on you, but in the waiting color and after ready ones in smart order", () => {
+  const current = view({ ...parseResponse(searches(
+    [
+      pr(40, "Sketch the cache", { author: "alice", draft: true, requested: [{ reviewer: user("me"), hours: 50 }] }),
+      pr(41, "Stream logs", { author: "bob", requested: [{ reviewer: user("me"), hours: 1 }] }),
+      pr(42, "Try a new router", { author: "carol", draft: true, requested: [{ reviewer: team("acme/web"), hours: 5 }, { reviewer: team("acme/api"), hours: 5 }] }),
+      pr(43, "Rotate secrets", { author: "dave", draft: true, requested: [{ reviewer: null }] }),
+    ],
+    [],
+  ), ""), teams: ["acme/web", "acme/api"] })
+  const marks = (entries: readonly Entry[]) => entries.map((entry) => [entry.pr.number, entry.label, entry.tone, entry.pending])
+  expect(marks(current.reviewing)).toEqual([[40, "Review draft", "waiting", true], [41, "Review requested", "attention", true]])
+  expect(marks(current.teams)).toEqual([[42, "Team draft: web +1", "waiting", true], [43, "Team draft", "waiting", true]])
+  expect(numbers(sidebarEntries(current, defaultSettings))).toEqual([41, 43, 40, 42])
 })
 
 test("ignoring inactive pull requests leaves out every one with no activity in that long, however long ago it opened", () => {

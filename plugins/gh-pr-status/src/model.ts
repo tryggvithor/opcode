@@ -271,9 +271,15 @@ function requested(pr: PullRequest, snapshot: Snapshot): Entry | undefined {
   const since: Since = requestedAt === undefined ? { event: "opened", at: pr.createdAt } : { event: "requested", at: requestedAt }
   const shared = { pr, own: false, direct: !!direct, teams: names, since }
   if (![...direct ? [direct] : [], ...teams, ...unseen].some(waits)) return { ...shared, ...reviewStatus(pr), pending: false, eyes: false }
+  // A draft still waits on you, but recedes until it's ready.
+  const more = names.length > 1 ? ` +${names.length - 1}` : ""
+  if (pr.draft) return {
+    ...shared, pending: true, eyes: false, tone: "waiting",
+    label: direct ? "Review draft" : !teams.length ? "Team draft" : `Team draft: ${team}${more}`,
+  }
   return {
     ...shared, pending: true, eyes: !!direct, tone: "attention",
-    label: direct ? "Review requested" : !teams.length ? "Team review" : `Team: ${team}${names.length > 1 ? ` +${names.length - 1}` : ""}`,
+    label: direct ? "Review requested" : !teams.length ? "Team review" : `Team: ${team}${more}`,
   }
 }
 
